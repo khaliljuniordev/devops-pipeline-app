@@ -37,15 +37,14 @@ pipeline {
         stage('Run Container Test') {
             steps {
                 script {
-                    sh '''
-                        docker stop test-app || true
-                        docker rm test-app || true
-                        docker run -d -p 3000:3000 --name test-app ${DOCKER_IMAGE}:${BUILD_NUMBER}
+                    def containerName = "test-app-${BUILD_NUMBER}"
+                    sh """
+                        docker rm -f ${containerName} || true
+                        docker run -d -p 3000:3000 --name ${containerName} ${DOCKER_IMAGE}:${BUILD_NUMBER}
                         sleep 3
                         curl -f http://localhost:3000 || exit 1
-                        docker stop test-app
-                        docker rm test-app
-                    '''
+                        docker rm -f ${containerName} || true
+                    """
                 }
             }
         }
