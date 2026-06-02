@@ -3,7 +3,6 @@ pipeline {
     
     environment {
         DOCKER_IMAGE = 'devops-pipeline-app'
-        REGISTRY_CREDENTIALS = credentials('docker-hub-credentials')
     }
     
     stages {
