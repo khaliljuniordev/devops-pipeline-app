@@ -31,6 +31,7 @@ pipeline {
             steps {
                 script {
                     docker.build("${DOCKER_IMAGE}:${BUILD_NUMBER}")
+                    sh "docker tag ${DOCKER_IMAGE}:${BUILD_NUMBER} ${DOCKER_IMAGE}:latest"
                 }
             }
         }
@@ -52,7 +53,24 @@ pipeline {
         
         stage('Deploy to Kubernetes') {
             steps {
-                echo '✅ Pipeline réussi ! Passage au déploiement Kubernetes bientôt...'
+                script {
+                    sh '''
+                        # Mettre à jour l'image dans le déploiement
+                        kubectl set image deployment/devops-pipeline-app app=${DOCKER_IMAGE}:${BUILD_NUMBER} --record || echo "Deployment not found, creating..."
+                        
+                        # Appliquer le déploiement s'il n'existe pas
+                        kubectl apply -f deployment.yaml || true
+                        
+                        # Vérifier le statut
+                        kubectl rollout status deployment/devops-pipeline-app || true
+                        
+                        # Afficher les pods
+                        kubectl get pods
+                        
+                        # Afficher le service
+                        kubectl get svc devops-pipeline-app-service
+                    '''
+                }
             }
         }
     }
