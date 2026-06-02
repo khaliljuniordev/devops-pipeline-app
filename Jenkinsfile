@@ -3,6 +3,7 @@ pipeline {
     
     environment {
         DOCKER_IMAGE = 'devops-pipeline-app'
+        TEST_PORT = '8081'
     }
     
     stages {
@@ -40,9 +41,9 @@ pipeline {
                     def containerName = "test-app-${BUILD_NUMBER}"
                     sh """
                         docker rm -f ${containerName} || true
-                        docker run -d -p 3000:3000 --name ${containerName} ${DOCKER_IMAGE}:${BUILD_NUMBER}
+                        docker run -d -p ${TEST_PORT}:3000 --name ${containerName} ${DOCKER_IMAGE}:${BUILD_NUMBER}
                         sleep 3
-                        curl -f http://localhost:3000 || exit 1
+                        curl -f http://localhost:${TEST_PORT} || exit 1
                         docker rm -f ${containerName} || true
                     """
                 }
@@ -51,8 +52,7 @@ pipeline {
         
         stage('Deploy to Kubernetes') {
             steps {
-                echo 'Kubernetes deployment will be added in next step'
-                sh 'docker tag ${DOCKER_IMAGE}:${BUILD_NUMBER} ${DOCKER_IMAGE}:latest'
+                echo '✅ Pipeline réussi ! Passage au déploiement Kubernetes bientôt...'
             }
         }
     }
